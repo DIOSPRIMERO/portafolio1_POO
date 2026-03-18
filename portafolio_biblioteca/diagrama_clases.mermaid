@@ -1,0 +1,107 @@
+classDiagram
+    direction TB
+
+    %% ==================== DOMINIO ====================
+
+    class Libro {
+        -String titulo
+        -String autor
+        -String isbn
+        -boolean disponible
+        +Libro(titulo, autor, isbn)
+        +getTitulo() String
+        +getAutor() String
+        +getIsbn() String
+        +isDisponible() boolean
+        +setDisponible(boolean)
+        +toString() String
+    }
+
+    class Miembro {
+        -int id
+        -String nombre
+        -String correo
+        +Miembro(id, nombre, correo)
+        +getId() int
+        +getNombre() String
+        +getCorreo() String
+        +toString() String
+    }
+
+    class Prestamo {
+        -Libro libro
+        -Miembro miembro
+        -LocalDate fechaPrestamo
+        -LocalDate fechaDevolucion
+        -boolean activo
+        +Prestamo(libro, miembro)
+        +getLibro() Libro
+        +getMiembro() Miembro
+        +isActivo() boolean
+        +setActivo(boolean)
+        +toString() String
+    }
+
+    %% ==================== CONTROL ====================
+
+    class Biblioteca {
+        -String nombre
+        -List~Libro~ libros
+        -List~Miembro~ miembros
+        -List~Prestamo~ prestamos
+        +Biblioteca(nombre)
+        +agregarLibro(Libro)
+        +buscarLibroPorIsbn(isbn) Libro
+        +getLibros() List~Libro~
+        +agregarMiembro(Miembro)
+        +buscarMiembroPorId(id) Miembro
+        +getMiembros() List~Miembro~
+        +agregarPrestamo(Prestamo)
+        +buscarPrestamoActivo(isbn) Prestamo
+        +getPrestamos() List~Prestamo~
+    }
+
+    class GestorPrestamos {
+        +realizarPrestamo(Biblioteca, isbn, idMiembro) String
+        +devolverLibro(Biblioteca, isbn) String
+    }
+
+    %% ==================== UI ====================
+
+    class Main {
+        -Biblioteca biblioteca
+        -GestorPrestamos gestor
+        +main(args)
+        -cargarDatosEjemplo()
+        -agregarLibro()
+        -agregarMiembro()
+        -realizarPrestamo()
+        -devolverLibro()
+        -verLibros()
+        -verMiembros()
+        -verPrestamosActivos()
+    }
+
+    %% ==================== RELACIONES ====================
+
+    %% COMPOSICIÓN: Biblioteca crea y destruye los Prestamos (rombo relleno en Biblioteca)
+    Biblioteca *-- Prestamo : composición\n(los préstamos viven\ndentro de la biblioteca)
+
+    %% AGREGACIÓN: Biblioteca tiene Libros, pero los libros existen independientemente
+    Biblioteca o-- Libro : agregación\n(los libros pueden\nexistir solos)
+
+    %% AGREGACIÓN: Biblioteca tiene Miembros, pero los miembros existen independientemente
+    Biblioteca o-- Miembro : agregación\n(los miembros pueden\nexistir solos)
+
+    %% ASOCIACIÓN: Prestamo referencia a Libro y Miembro
+    Prestamo --> Libro : asociación\n(tiene un libro)
+    Prestamo --> Miembro : asociación\n(tiene un miembro)
+
+    %% DEPENDENCIA: GestorPrestamos usa Biblioteca, Libro y Miembro como parámetros
+    GestorPrestamos ..> Biblioteca : dependencia\n(usa como parámetro)
+    GestorPrestamos ..> Libro : dependencia
+    GestorPrestamos ..> Miembro : dependencia
+
+    %% ASOCIACIÓN: Main usa los objetos principales
+    Main --> Biblioteca : usa
+    Main --> GestorPrestamos : usa
