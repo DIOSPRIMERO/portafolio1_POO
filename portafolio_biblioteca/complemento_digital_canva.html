@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portafolio POO — Biblioteca CENFOTEC</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --blue: #1a4e8a;
+    --sky: #2d82c9;
+    --gold: #e8b84b;
+    --cream: #f5f0e8;
+    --white: #ffffff;
+    --light: #eaf2fb;
+    --muted: #8fa5bd;
+    --code-bg: #0f2237;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── SLIDE CONTAINER ── */
+  .deck {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: translateX(60px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+  }
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ── NAVIGATION ── */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    background: rgba(13,27,42,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50px;
+    padding: 10px 20px;
+  }
+  .nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    transition: color 0.2s;
+    display: flex; align-items: center;
+  }
+  .nav button:hover { color: var(--gold); }
+  .nav-dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--gold); width: 24px; border-radius: 4px; }
+  .slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 40px;
+    text-align: center;
+  }
+
+  /* ── SHARED COMPONENTS ── */
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .badge.blue { background: var(--sky); color: white; }
+  .badge.outline { background: transparent; border: 1.5px solid var(--gold); color: var(--gold); }
+
+  .slide-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+  }
+
+  h1.display {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+  h2.heading {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .divider {
+    width: 48px; height: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+    margin: 16px 0;
+  }
+  .divider.full { width: 100%; height: 1px; background: rgba(255,255,255,0.1); }
+
+  /* ── SLIDE 1: PORTADA ── */
+  .s1 {
+    background: var(--navy);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+  .s1::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(45,130,201,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .s1::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(232,184,75,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .s1-inner { position: relative; z-index: 1; max-width: 700px; padding: 40px; }
+  .s1 h1.display { font-size: clamp(44px, 6vw, 72px); color: var(--white); margin-bottom: 12px; }
+  .s1 h1.display span { color: var(--gold); }
+  .s1 .subtitle { font-size: 18px; color: var(--muted); font-weight: 300; margin-bottom: 32px; }
+  .s1-meta {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .s1-meta-item {
+    text-align: center;
+    padding: 16px 24px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+  }
+  .s1-meta-item .label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .s1-meta-item .value { font-size: 14px; font-weight: 500; margin-top: 4px; }
+  .book-icon { font-size: 56px; margin-bottom: 20px; }
+
+  /* ── SLIDE 2: PROBLEMA ── */
+  .s2 {
+    background: linear-gradient(135deg, #0d1b2a 60%, #122340 100%);
+    padding: 60px;
+    justify-content: center;
+  }
+  .s2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; height: 100%; }
+  .s2-left h2.heading { font-size: clamp(28px, 3.5vw, 44px); margin-bottom: 16px; }
+  .s2-left p { color: var(--muted); line-height: 1.7; font-size: 15px; margin-bottom: 24px; }
+  .reason-list { display: flex; flex-direction: column; gap: 12px; }
+  .reason-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid var(--sky);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+  }
+  .reason-item .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .reason-item p { color: rgba(255,255,255,0.8); font-size: 14px; line-height: 1.5; margin: 0; }
+  .s2-right {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 32px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .entity-card {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(13,27,42,0.6);
+    border-radius: 12px;
+    padding: 14px 18px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .entity-icon { font-size: 28px; }
+  .entity-info .name { font-weight: 600; font-size: 15px; }
+  .entity-info .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SLIDE 3: PRINCIPIOS ── */
+  .s3 {
+    background: var(--cream);
+    color: var(--navy);
+    padding: 60px;
+    justify-content: center;
+  }
+  .s3 .badge { background: var(--navy); color: var(--gold); }
+  .s3 h2.heading { color: var(--navy); font-size: clamp(26px, 3vw, 38px); }
+  .s3 .divider { background: var(--sky); }
+  .principles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 32px; }
+  .principle-card {
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pc-abs { background: linear-gradient(135deg, #1a4e8a, #0d1b2a); color: white; }
+  .pc-enc { background: linear-gradient(135deg, #2d82c9, #1a4e8a); color: white; }
+  .pc-mod { background: linear-gradient(135deg, #e8b84b, #d4962a); color: #0d1b2a; }
+  .pc-rel { background: linear-gradient(135deg, #0d1b2a, #122340); color: white; border: 2px solid var(--sky); }
+  .principle-card h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; }
+  .principle-card p { font-size: 13px; line-height: 1.6; opacity: 0.85; }
+  .principle-card .pc-icon { font-size: 36px; margin-bottom: 12px; }
+  .pc-tag {
+    position: absolute; top: 16px; right: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; opacity: 0.4;
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  /* ── SLIDE 4: RELACIONES ── */
+  .s4 {
+    background: linear-gradient(160deg, #0d1b2a 0%, #0a1520 100%);
+    padding: 60px;
+    justify-content: center;
+  }
+  .s4 h2.heading { font-size: clamp(26px, 3vw, 38px); margin-bottom: 8px; }
+  .s4 > p.sub { color: var(--muted); margin-bottom: 36px; font-size: 15px; }
+  .relations-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .rel-card {
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .rel-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 14px 0 0 14px;
+  }
+  .rel-comp::before { background: var(--gold); }
+  .rel-agr::before { background: var(--sky); }
+  .rel-aso::before { background: #7ec8a4; }
+  .rel-dep::before { background: #c87ed4; }
+  .rel-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .rel-card .rel-symbol {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    opacity: 0.6;
+    margin-bottom: 8px;
+  }
+  .rel-card p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+  .rel-example {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* ── SLIDE 5: UML DIAGRAM ── */
+  .s5 {
+    background: #0a1520;
+    padding: 48px 60px;
+    justify-content: center;
+    align-items: center;
+  }
+  .s5-inner { width: 100%; max-width: 900px; }
+  .s5 h2.heading { font-size: clamp(24px, 2.5vw, 32px); margin-bottom: 6px; }
+  .uml-wrap {
+    margin-top: 24px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 32px;
+    overflow: auto;
+  }
+  .uml-diagram {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .uml-box {
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    min-width: 140px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .uml-title {
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 12px;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  .uml-attrs {
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.65);
+    line-height: 1.8;
+  }
+  .uml-methods {
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.2);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+    line-height: 1.8;
+  }
+  .uml-dominio .uml-title { background: #1a4e8a; }
+  .uml-control .uml-title { background: #2d82c9; }
+  .uml-ui .uml-title { background: #3a7bd5; color: white; }
+  .uml-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .legend-line { width: 30px; height: 2px; }
+  .l-comp { background: var(--gold); }
+  .l-agr { background: var(--sky); }
+  .l-aso { background: #7ec8a4; }
+  .l-dep { background: #c87ed4; border: none; background: repeating-linear-gradient(90deg,#c87ed4 0,#c87ed4 4px,transparent 4px,transparent 8px); }
+
+  /* ── SLIDE 6: CÓDIGO ── */
+  .s6 {
+    background: var(--code-bg);
+    padding: 48px 60px;
+    justify-content: center;
+  }
+  .s6 h2.heading { font-size: clamp(24px, 2.5vw, 32px); color: white; }
+  .code-tabs { display: flex; gap: 4px; margin: 20px 0 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .code-tab {
+    padding: 8px 18px;
+    border-radius: 8px 8px 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    transition: all 0.2s;
+  }
+  .code-tab.active { background: rgba(255,255,255,0.08); color: var(--gold); }
+  .code-panel { display: none; }
+  .code-panel.active { display: block; }
+  pre {
+    background: rgba(0,0,0,0.4);
+    border-radius: 0 12px 12px 12px;
+    padding: 24px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    border: 1px solid rgba(255,255,255,0.06);
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .kw { color: #c792ea; }
+  .cls { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .cm { color: #546e7a; font-style: italic; }
+  .num { color: #f78c6c; }
+  .fn { color: #82aaff; }
+  .hl { background: rgba(232,184,75,0.12); display: block; border-left: 3px solid var(--gold); padding-left: 8px; margin-left: -8px; }
+
+  /* ── SLIDE 7: ARQUITECTURA ── */
+  .s7 {
+    background: linear-gradient(135deg, #0d1b2a, #0f2237);
+    padding: 60px;
+    justify-content: center;
+    align-items: center;
+  }
+  .s7-inner { width: 100%; max-width: 800px; }
+  .s7 h2.heading { font-size: clamp(26px, 3vw, 38px); margin-bottom: 8px; }
+  .arch-layers { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+  .arch-layer {
+    border-radius: 14px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .layer-ui { background: linear-gradient(90deg, rgba(45,130,201,0.2), rgba(45,130,201,0.05)); border: 1px solid rgba(45,130,201,0.4); }
+  .layer-ctrl { background: linear-gradient(90deg, rgba(26,78,138,0.3), rgba(26,78,138,0.08)); border: 1px solid rgba(26,78,138,0.5); }
+  .layer-dom { background: linear-gradient(90deg, rgba(232,184,75,0.15), rgba(232,184,75,0.04)); border: 1px solid rgba(232,184,75,0.35); }
+  .layer-icon { font-size: 32px; flex-shrink: 0; }
+  .layer-content .name { font-size: 16px; font-weight: 600; }
+  .layer-content .pkg { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .layer-content .classes { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 6px; }
+  .layer-arrow { text-align: center; color: var(--muted); font-size: 20px; margin: -6px 0; }
+  .layer-badge {
+    margin-left: auto;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lb-ui { background: rgba(45,130,201,0.2); color: #7ec8f8; }
+  .lb-ctrl { background: rgba(26,78,138,0.3); color: #82aaff; }
+  .lb-dom { background: rgba(232,184,75,0.15); color: var(--gold); }
+
+  /* ── SLIDE 8: REFLEXIÓN ── */
+  .s8 {
+    background: var(--cream);
+    color: var(--navy);
+    padding: 60px;
+    justify-content: center;
+  }
+  .s8 h2.heading { color: var(--navy); font-size: clamp(26px, 3vw, 38px); }
+  .s8 .divider { background: var(--sky); }
+  .reflection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .refl-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-top: 4px solid;
+  }
+  .rc-1 { border-color: var(--sky); }
+  .rc-2 { border-color: var(--gold); }
+  .rc-3 { border-color: #2d9b6e; }
+  .refl-card .rc-icon { font-size: 30px; margin-bottom: 12px; }
+  .refl-card h3 { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .refl-card p { font-size: 13px; color: #5a6a7a; line-height: 1.65; }
+
+  /* ── SLIDE 9: CIERRE ── */
+  .s9 {
+    background: var(--navy);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .s9::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(45,130,201,0.15) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .s9-inner { position: relative; z-index: 1; max-width: 600px; padding: 40px; }
+  .s9 h1.display { font-size: clamp(36px, 5vw, 58px); margin-bottom: 16px; }
+  .s9 h1.display span { color: var(--gold); }
+  .s9 p { color: var(--muted); font-size: 16px; line-height: 1.7; margin-bottom: 32px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tag {
+    padding: 8px 18px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 30px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.05);
+  }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active > * {
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .slide.active > *:nth-child(2) { animation-delay: 0.1s; }
+  .slide.active > *:nth-child(3) { animation-delay: 0.2s; }
+  .slide.active > *:nth-child(4) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ════════════════ SLIDE 1: PORTADA ════════════════ -->
+  <div class="slide s1 active" data-index="0">
+    <div class="s1-inner">
+      <div class="book-icon">📚</div>
+      <div class="badge">Portafolio · POO · 2026-C1</div>
+      <h1 class="display">Sistema de<br><span>Biblioteca</span></h1>
+      <p class="subtitle">Programación Orientada a Objetos — Universidad CENFOTEC</p>
+      <div class="s1-meta">
+        <div class="s1-meta-item">
+          <div class="label">Curso</div>
+          <div class="value">SOFT-04 / BISOFT-07</div>
+        </div>
+        <div class="s1-meta-item">
+          <div class="label">Docente</div>
+          <div class="value">Víctor Corrales Thames</div>
+        </div>
+        <div class="s1-meta-item">
+          <div class="label">Sección</div>
+          <div class="value">SCV2 — 2026-C1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 2: PROBLEMA ════════════════ -->
+  <div class="slide s2" data-index="1">
+    <div class="s2-grid">
+      <div class="s2-left">
+        <div class="badge">01 · Selección del Problema</div>
+        <h2 class="heading">¿Por qué una Biblioteca?</h2>
+        <div class="divider"></div>
+        <p>Una biblioteca presenta entidades reales con relaciones naturales entre ellas, creando el escenario ideal para demostrar los principios de la POO.</p>
+        <div class="reason-list">
+          <div class="reason-item">
+            <div class="icon">🎯</div>
+            <p>Entidades claramente diferenciadas: Libro, Miembro, Préstamo</p>
+          </div>
+          <div class="reason-item">
+            <div class="icon">🔗</div>
+            <p>Exhibe las 4 relaciones POO de forma natural y justificada</p>
+          </div>
+          <div class="reason-item">
+            <div class="icon">🧩</div>
+            <p>Operaciones CRUD simples y comprensibles para todos</p>
+          </div>
+          <div class="reason-item">
+            <div class="icon">📐</div>
+            <p>Arquitectura en 3 capas perfectamente aplicable</p>
+          </div>
+        </div>
+      </div>
+      <div class="s2-right">
+        <div style="font-size:13px; color: var(--muted); margin-bottom:8px; letter-spacing:0.05em;">ENTIDADES DEL SISTEMA</div>
+        <div class="entity-card">
+          <div class="entity-icon">📖</div>
+          <div class="entity-info">
+            <div class="name">Libro</div>
+            <div class="desc">título, autor, ISBN, disponibilidad</div>
+          </div>
+        </div>
+        <div class="entity-card">
+          <div class="entity-icon">👤</div>
+          <div class="entity-info">
+            <div class="name">Miembro</div>
+            <div class="desc">id, nombre, correo electrónico</div>
+          </div>
+        </div>
+        <div class="entity-card">
+          <div class="entity-icon">📋</div>
+          <div class="entity-info">
+            <div class="name">Préstamo</div>
+            <div class="desc">fechas, estado activo/devuelto</div>
+          </div>
+        </div>
+        <div class="entity-card">
+          <div class="entity-icon">🏛️</div>
+          <div class="entity-info">
+            <div class="name">Biblioteca</div>
+            <div class="desc">gestiona libros, miembros y préstamos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 3: PRINCIPIOS ════════════════ -->
+  <div class="slide s3" data-index="2">
+    <div class="badge">02 · Principios POO</div>
+    <h2 class="heading">Los 4 Pilares Aplicados</h2>
+    <div class="divider"></div>
+    <div class="principles-grid">
+      <div class="principle-card pc-abs">
+        <div class="pc-tag">abstracción</div>
+        <div class="pc-icon">🔮</div>
+        <h3>Abstracción</h3>
+        <p>Modelamos solo lo relevante para el sistema. Un libro tiene título, autor e ISBN — ignoramos peso, color, número de páginas.</p>
+      </div>
+      <div class="principle-card pc-enc">
+        <div class="pc-tag">encapsulamiento</div>
+        <div class="pc-icon">🔐</div>
+        <h3>Encapsulamiento</h3>
+        <p>Todos los atributos son <code style="background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px;">private</code>. El acceso se controla únicamente mediante getters y setters.</p>
+      </div>
+      <div class="principle-card pc-mod">
+        <div class="pc-tag">modularidad</div>
+        <div class="pc-icon">🧱</div>
+        <h3>Modularidad</h3>
+        <p>Tres paquetes con responsabilidades separadas: <strong>dominio</strong>, <strong>control</strong> y <strong>ui</strong>. Cada clase tiene una sola función.</p>
+      </div>
+      <div class="principle-card pc-rel">
+        <div class="pc-tag">relaciones</div>
+        <div class="pc-icon">🔗</div>
+        <h3>Relaciones</h3>
+        <p>Dependencia, asociación, agregación y composición están todas presentes y correctamente justificadas en el diseño.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 4: RELACIONES ════════════════ -->
+  <div class="slide s4" data-index="3">
+    <div class="badge">03 · Relaciones entre Clases</div>
+    <h2 class="heading">Las 4 Relaciones de la POO</h2>
+    <p class="sub">Cada relación tiene una razón de ser basada en el ciclo de vida y la dependencia entre objetos.</p>
+    <div class="relations-grid">
+      <div class="rel-card rel-comp">
+        <h3>◆ Composición</h3>
+        <div class="rel-symbol">Biblioteca ◆────▶ Prestamo</div>
+        <p>El préstamo solo existe dentro de la biblioteca. Si la biblioteca desaparece, los préstamos también. Ciclo de vida compartido.</p>
+        <div class="rel-example">this.prestamos = new ArrayList&lt;&gt;();</div>
+      </div>
+      <div class="rel-card rel-agr">
+        <h3>◇ Agregación</h3>
+        <div class="rel-symbol">Biblioteca ◇────▶ Libro</div>
+        <p>Los libros pueden existir antes de ser agregados a la biblioteca y continúan existiendo conceptualmente sin ella.</p>
+        <div class="rel-example">biblioteca.agregarLibro(libro);</div>
+      </div>
+      <div class="rel-card rel-aso">
+        <h3>→ Asociación</h3>
+        <div class="rel-symbol">Prestamo ────▶ Libro / Miembro</div>
+        <p>El préstamo guarda referencias permanentes al libro y al miembro durante toda su existencia. Relación duradera.</p>
+        <div class="rel-example">this.libro = libro; // guardado</div>
+      </div>
+      <div class="rel-card rel-dep">
+        <h3>- -▶ Dependencia</h3>
+        <div class="rel-symbol">GestorPrestamos - -▶ Biblioteca</div>
+        <p>El gestor recibe la biblioteca como parámetro temporal. No la almacena como atributo. La relación dura mientras el método ejecuta.</p>
+        <div class="rel-example">realizarPrestamo(Biblioteca b, ...)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 5: UML ════════════════ -->
+  <div class="slide s5" data-index="4">
+    <div class="s5-inner">
+      <div class="badge blue">04 · Diagrama de Clases</div>
+      <h2 class="heading">Diagrama UML del Sistema</h2>
+      <div class="uml-wrap">
+        <div class="uml-diagram">
+          <div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:8px;letter-spacing:.08em">«dominio»</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="uml-box uml-dominio">
+                <div class="uml-title">Libro</div>
+                <div class="uml-attrs">- titulo: String<br>- autor: String<br>- isbn: String<br>- disponible: boolean</div>
+                <div class="uml-methods">+ getTitulo()<br>+ isDisponible()<br>+ setDisponible()</div>
+              </div>
+              <div class="uml-box uml-dominio">
+                <div class="uml-title">Miembro</div>
+                <div class="uml-attrs">- id: int<br>- nombre: String<br>- correo: String</div>
+                <div class="uml-methods">+ getId()<br>+ getNombre()</div>
+              </div>
+              <div class="uml-box uml-dominio">
+                <div class="uml-title">Prestamo</div>
+                <div class="uml-attrs">- libro: Libro<br>- miembro: Miembro<br>- fechas...<br>- activo: boolean</div>
+                <div class="uml-methods">+ getLibro()<br>+ isActivo()</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;padding:0 8px">
+            <div style="display:flex;flex-direction:column;gap:24px;align-items:center">
+              <div style="font-size:11px;color:var(--gold);font-family:'JetBrains Mono',monospace">◆ composición</div>
+              <div style="width:2px;height:60px;background:rgba(255,255,255,0.15)"></div>
+              <div style="font-size:11px;color:var(--sky);font-family:'JetBrains Mono',monospace">◇ agregación</div>
+              <div style="width:2px;height:60px;background:rgba(255,255,255,0.15)"></div>
+              <div style="font-size:11px;color:#7ec8a4;font-family:'JetBrains Mono',monospace">→ asociación</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:8px;letter-spacing:.08em">«control»</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="uml-box uml-control">
+                <div class="uml-title">Biblioteca</div>
+                <div class="uml-attrs">- nombre: String<br>- libros: List<br>- miembros: List<br>- prestamos: List</div>
+                <div class="uml-methods">+ agregarLibro()<br>+ buscarPorIsbn()<br>+ agregarPrestamo()</div>
+              </div>
+              <div class="uml-box uml-control">
+                <div class="uml-title">GestorPrestamos</div>
+                <div class="uml-attrs" style="color:var(--muted);font-style:italic">(sin atributos)</div>
+                <div class="uml-methods">+ realizarPrestamo()<br>+ devolverLibro()</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;padding:0 8px">
+            <div style="font-size:11px;color:#c87ed4;font-family:'JetBrains Mono',monospace;writing-mode:vertical-lr;transform:rotate(180deg)">- -▶ dependencia</div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:8px;letter-spacing:.08em">«ui»</div>
+            <div class="uml-box uml-ui">
+              <div class="uml-title">Main</div>
+              <div class="uml-attrs">- biblioteca<br>- gestor</div>
+              <div class="uml-methods">+ main()<br>+ agregarLibro()<br>+ realizarPrestamo()<br>+ verLibros()...</div>
+            </div>
+          </div>
+        </div>
+        <div class="uml-legend">
+          <div class="legend-item"><div class="legend-line l-comp"></div> Composición (ciclo de vida compartido)</div>
+          <div class="legend-item"><div class="legend-line l-agr"></div> Agregación (independencia)</div>
+          <div class="legend-item"><div class="legend-line l-aso"></div> Asociación (referencia permanente)</div>
+          <div class="legend-item"><div class="legend-line l-dep" style="height:2px"></div> Dependencia (parámetro temporal)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 6: CÓDIGO ════════════════ -->
+  <div class="slide s6" data-index="5">
+    <div class="badge">05 · Fragmentos de Código</div>
+    <h2 class="heading">Implementación en Java</h2>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab(0)">Libro.java</button>
+      <button class="code-tab" onclick="showTab(1)">Biblioteca.java</button>
+      <button class="code-tab" onclick="showTab(2)">GestorPrestamos.java</button>
+    </div>
+    <div class="code-panel active" id="tab0">
+<pre><span class="cm">// ENCAPSULAMIENTO — atributos privados + getters/setters</span>
+<span class="kw">public class</span> <span class="cls">Libro</span> {
+
+    <span class="cm">// Atributos privados — no accesibles directamente</span>
+    <span class="kw">private</span> String titulo;
+    <span class="kw">private</span> String autor;
+    <span class="kw">private</span> String isbn;
+<span class="hl">    <span class="kw">private</span> <span class="kw">boolean</span> disponible;  <span class="cm">// ABSTRACCIÓN: solo lo relevante</span></span>
+
+    <span class="kw">public</span> <span class="fn">Libro</span>(String titulo, String autor, String isbn) {
+        <span class="kw">this</span>.titulo    = titulo;
+        <span class="kw">this</span>.autor     = autor;
+        <span class="kw">this</span>.isbn      = isbn;
+        <span class="kw">this</span>.disponible = <span class="kw">true</span>;
+    }
+
+    <span class="cm">// Getter — lectura controlada</span>
+    <span class="kw">public boolean</span> <span class="fn">isDisponible</span>() { <span class="kw">return</span> disponible; }
+
+    <span class="cm">// Setter — escritura controlada</span>
+    <span class="kw">public void</span> <span class="fn">setDisponible</span>(<span class="kw">boolean</span> disponible) {
+        <span class="kw">this</span>.disponible = disponible;
+    }
+}</pre>
+    </div>
+    <div class="code-panel" id="tab1">
+<pre><span class="cm">// COMPOSICIÓN y AGREGACIÓN en acción</span>
+<span class="kw">public class</span> <span class="cls">Biblioteca</span> {
+
+    <span class="cm">// AGREGACIÓN — los libros/miembros existen independientemente</span>
+    <span class="kw">private</span> List&lt;<span class="cls">Libro</span>&gt; libros;
+    <span class="kw">private</span> List&lt;<span class="cls">Miembro</span>&gt; miembros;
+
+<span class="hl">    <span class="cm">// COMPOSICIÓN — los préstamos viven dentro de la biblioteca</span></span>
+<span class="hl">    <span class="kw">private</span> List&lt;<span class="cls">Prestamo</span>&gt; prestamos;</span>
+
+    <span class="kw">public</span> <span class="fn">Biblioteca</span>(String nombre) {
+        <span class="kw">this</span>.libros    = <span class="kw">new</span> ArrayList&lt;&gt;();
+        <span class="kw">this</span>.miembros  = <span class="kw">new</span> ArrayList&lt;&gt;();
+<span class="hl">        <span class="kw">this</span>.prestamos = <span class="kw">new</span> ArrayList&lt;&gt;(); <span class="cm">// creado aquí</span></span>
+    }
+
+    <span class="cm">// Un libro puede existir antes de agregarse</span>
+    <span class="kw">public void</span> <span class="fn">agregarLibro</span>(<span class="cls">Libro</span> libro) {
+        libros.add(libro);
+    }
+}</pre>
+    </div>
+    <div class="code-panel" id="tab2">
+<pre><span class="cm">// DEPENDENCIA — usa objetos como parámetros (no los almacena)</span>
+<span class="kw">public class</span> <span class="cls">GestorPrestamos</span> {
+
+<span class="hl">    <span class="cm">// Sin atributos — solo depende de lo que recibe en los métodos</span></span>
+    <span class="kw">public</span> String <span class="fn">realizarPrestamo</span>(
+<span class="hl">            <span class="cls">Biblioteca</span> biblioteca,  <span class="cm">// DEPENDENCIA: parámetro temporal</span></span>
+            String isbn,
+            <span class="kw">int</span> idMiembro) {
+
+        <span class="cls">Libro</span> libro = biblioteca.<span class="fn">buscarLibroPorIsbn</span>(isbn);
+        <span class="kw">if</span> (libro == <span class="kw">null</span> || !libro.<span class="fn">isDisponible</span>())
+            <span class="kw">return</span> <span class="str">"ERROR: libro no disponible"</span>;
+
+        <span class="cls">Miembro</span> m = biblioteca.<span class="fn">buscarMiembroPorId</span>(idMiembro);
+        <span class="cls">Prestamo</span> p = <span class="kw">new</span> <span class="cls">Prestamo</span>(libro, m);
+        biblioteca.<span class="fn">agregarPrestamo</span>(p);
+        libro.<span class="fn">setDisponible</span>(<span class="kw">false</span>);
+        <span class="kw">return</span> <span class="str">"ÉXITO: Préstamo registrado"</span>;
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 7: ARQUITECTURA ════════════════ -->
+  <div class="slide s7" data-index="6">
+    <div class="s7-inner">
+      <div class="badge">06 · Arquitectura</div>
+      <h2 class="heading">Diseño en 3 Capas</h2>
+      <div class="divider"></div>
+      <div class="arch-layers">
+        <div class="arch-layer layer-ui">
+          <div class="layer-icon">🖥️</div>
+          <div class="layer-content">
+            <div class="name">Capa de Interfaz (UI)</div>
+            <div class="pkg">cr.ac.ucenfotec.biblioteca.ui</div>
+            <div class="classes">Main.java — Menú con JOptionPane, entrada del usuario</div>
+          </div>
+          <div class="layer-badge lb-ui">JOptionPane</div>
+        </div>
+        <div class="layer-arrow">↕ llama a</div>
+        <div class="arch-layer layer-ctrl">
+          <div class="layer-icon">⚙️</div>
+          <div class="layer-content">
+            <div class="name">Capa de Control (Lógica)</div>
+            <div class="pkg">cr.ac.ucenfotec.biblioteca.control</div>
+            <div class="classes">Biblioteca.java · GestorPrestamos.java</div>
+          </div>
+          <div class="layer-badge lb-ctrl">Lógica</div>
+        </div>
+        <div class="layer-arrow">↕ modela</div>
+        <div class="arch-layer layer-dom">
+          <div class="layer-icon">📦</div>
+          <div class="layer-content">
+            <div class="name">Capa de Dominio (Datos)</div>
+            <div class="pkg">cr.ac.ucenfotec.biblioteca.dominio</div>
+            <div class="classes">Libro.java · Miembro.java · Prestamo.java</div>
+          </div>
+          <div class="layer-badge lb-dom">Entidades</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 8: REFLEXIÓN ════════════════ -->
+  <div class="slide s8" data-index="7">
+    <div class="badge" style="background: var(--navy); color: var(--gold);">07 · Reflexión Personal</div>
+    <h2 class="heading">Aprendizajes y Desafíos</h2>
+    <div class="divider"></div>
+    <div class="reflection-grid">
+      <div class="refl-card rc-1">
+        <div class="rc-icon">🧩</div>
+        <h3>Desafío Principal</h3>
+        <p>Distinguir composición de agregación fue el mayor reto. La clave: preguntarse si el objeto tiene sentido sin su contenedor. Un préstamo sin biblioteca no tiene razón de existir.</p>
+      </div>
+      <div class="refl-card rc-2">
+        <div class="rc-icon">💡</div>
+        <h3>Mayor Aprendizaje</h3>
+        <p>La modularidad no es opcional: separar responsabilidades hace el código predecible, fácil de mantener y de entender por otros desarrolladores. Una clase = una responsabilidad.</p>
+      </div>
+      <div class="refl-card rc-3">
+        <div class="rc-icon">🚀</div>
+        <h3>Importancia en Software</h3>
+        <p>Los principios POO no son solo académicos. Son herramientas reales que los equipos de software usan para construir sistemas escalables y reducir errores a largo plazo.</p>
+      </div>
+    </div>
+    <div style="margin-top: 24px; background: white; border-radius: 12px; padding: 20px; border-left: 4px solid var(--sky);">
+      <p style="font-size: 14px; color: #5a6a7a; line-height: 1.7;"><strong style="color: var(--navy);">Autoevaluación:</strong> El proyecto logra demostrar correctamente los 4 principios POO con código limpio, comentado y organizado. Las relaciones están justificadas con argumentos de ciclo de vida y permanencia. La arquitectura en 3 capas facilita el mantenimiento y la extensión del sistema.</p>
+    </div>
+  </div>
+
+  <!-- ════════════════ SLIDE 9: CIERRE ════════════════ -->
+  <div class="slide s9" data-index="8">
+    <div class="s9-inner">
+      <div class="book-icon">🎓</div>
+      <h1 class="display">Gracias por<br><span>revisar</span></h1>
+      <p>Este portafolio demuestra la aplicación práctica de la Programación Orientada a Objetos a través de un sistema de gestión de biblioteca completo y documentado.</p>
+      <div class="tags">
+        <span class="tag gold">Abstracción</span>
+        <span class="tag gold">Encapsulamiento</span>
+        <span class="tag">Modularidad</span>
+        <span class="tag">Composición</span>
+        <span class="tag">Agregación</span>
+        <span class="tag">Asociación</span>
+        <span class="tag">Dependencia</span>
+        <span class="tag">Java · JOptionPane</span>
+        <span class="tag">UML · 3 Capas</span>
+      </div>
+      <p style="margin-top:32px; font-size:13px; color: rgba(255,255,255,0.3);">CENFOTEC · SCV2 · 2026-C1 · Víctor Corrales Thames</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav">
+  <button onclick="prevSlide()">&#8592;</button>
+  <div class="nav-dots" id="dots"></div>
+  <button onclick="nextSlide()">&#8594;</button>
+  <span class="slide-counter" id="counter">1 / 9</span>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  // Build dots
+  const dotsEl = document.getElementById('dots');
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current < n ? current : n + 1]?.classList.remove('exit'), 600);
+    slides[current].addEventListener('transitionend', function h() {
+      this.classList.remove('exit');
+      this.removeEventListener('transitionend', h);
+    });
+    current = n;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function nextSlide() { if (current < slides.length - 1) goTo(current + 1); }
+  function prevSlide() { if (current > 0) goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  // Code tabs
+  function showTab(n) {
+    document.querySelectorAll('.code-tab').forEach((t, i) => t.classList.toggle('active', i === n));
+    document.querySelectorAll('.code-panel').forEach((p, i) => p.classList.toggle('active', i === n));
+  }
+</script>
+</body>
+</html>
